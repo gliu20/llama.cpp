@@ -426,15 +426,10 @@ struct llm_build_qwen3vl : public llm_graph_context {
 struct llm_build_qwen3vlmoe : public llm_graph_context {
     llm_build_qwen3vlmoe(const llama_model & model, const llm_graph_params & params);
 };
-struct llm_build_qwen3next : public llm_graph_context_mamba {
-    llm_build_qwen3next(const llama_model & model, const llm_graph_params & params);
-private:
-    ggml_tensor * build_layer_attn(
-    llm_graph_input_attn_kv * inp_attn,
-                ggml_tensor * cur,
-                ggml_tensor * inp_pos,
-                        int   il);
+struct llm_build_qwen3next_ops : public llm_graph_context_mamba {
+    llm_build_qwen3next_ops(const llama_model & model, const llm_graph_params & params);
 
+protected:
     ggml_tensor * build_layer_attn_linear(
          llm_graph_input_rs * inp,
                 ggml_tensor * cur,
@@ -475,6 +470,46 @@ private:
                         int   layer);
 
     const llama_model & model;
+};
+
+struct llm_build_qwen3next : public llm_build_qwen3next_ops {
+    llm_build_qwen3next(const llama_model & model, const llm_graph_params & params);
+private:
+    ggml_tensor * build_layer_attn(
+    llm_graph_input_attn_kv * inp_attn,
+                ggml_tensor * cur,
+                ggml_tensor * inp_pos,
+                        int   il);
+
+};
+
+struct llm_build_kimi_linear : public llm_build_qwen3next_ops {
+    llm_build_kimi_linear(const llama_model & model, const llm_graph_params & params);
+
+private:
+    ggml_tensor * build_layer_attn_linear_kimi(
+        llm_graph_input_rs * inp,
+        ggml_tensor *        cur,
+        ggml_tensor *        causal_mask,
+        ggml_tensor *        identity,
+        int                  il);
+
+    ggml_tensor * build_layer_attn_mla(
+        llm_graph_input_attn_kv * inp_attn,
+        ggml_tensor * cur,
+        ggml_tensor * inp_pos,
+        int   il);
+
+    ggml_tensor * build_delta_net_chunking_vector(
+                ggml_tensor * q,
+                ggml_tensor * k,
+                ggml_tensor * v,
+                ggml_tensor * g,
+                ggml_tensor * beta,
+                ggml_tensor * state,
+                ggml_tensor * causal_mask,
+                ggml_tensor * identity,
+                        int   il);
 };
 
 struct llm_build_qwen : public llm_graph_context {

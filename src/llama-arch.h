@@ -116,6 +116,7 @@ enum llm_arch {
     LLM_ARCH_RND1,
     LLM_ARCH_PANGU_EMBED,
     LLM_ARCH_MISTRAL3,
+    LLM_ARCH_KIMILINEAR,
     LLM_ARCH_UNKNOWN,
 };
 
@@ -386,6 +387,14 @@ enum llm_tensor {
     LLM_TENSOR_SSM_NORM,
     LLM_TENSOR_SSM_OUT,
     LLM_TENSOR_SSM_BETA_ALPHA,      // qwen3next
+    LLM_TENSOR_SSM_Q,               // kimi
+    LLM_TENSOR_SSM_K,               // kimi
+    LLM_TENSOR_SSM_V,               // kimi
+    LLM_TENSOR_SSM_F_A,             // kimi
+    LLM_TENSOR_SSM_F_B,             // kimi
+    LLM_TENSOR_SSM_G_A,             // kimi
+    LLM_TENSOR_SSM_G_B,             // kimi
+    LLM_TENSOR_SSM_BETA,            // kimi
     LLM_TENSOR_TIME_MIX_W0,
     LLM_TENSOR_TIME_MIX_W1,
     LLM_TENSOR_TIME_MIX_W2,

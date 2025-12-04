@@ -3,8 +3,12 @@
 
 #define CHUNK_SIZE 64
 
-llm_build_qwen3next::llm_build_qwen3next(const llama_model & model, const llm_graph_params & params) :
+llm_build_qwen3next_ops::llm_build_qwen3next_ops(const llama_model & model, const llm_graph_params & params) :
     llm_graph_context_mamba(params), model(model) {
+}
+
+llm_build_qwen3next::llm_build_qwen3next(const llama_model & model, const llm_graph_params & params) :
+    llm_build_qwen3next_ops(model, params) {
     ggml_tensor * cur;
     ggml_tensor * inpL;
 
@@ -84,7 +88,7 @@ llm_build_qwen3next::llm_build_qwen3next(const llama_model & model, const llm_gr
     ggml_build_forward_expand(gf, cur);
 }
 
-ggml_tensor * llm_build_qwen3next::build_delta_net_chunking(
+ggml_tensor * llm_build_qwen3next_ops::build_delta_net_chunking(
         ggml_tensor * q,
         ggml_tensor * k,
         ggml_tensor * v,
@@ -361,7 +365,7 @@ ggml_tensor * llm_build_qwen3next::build_delta_net_chunking(
     return ggml_concat(ctx0, flat_output, flat_state, 0);
 }
 
-ggml_tensor * llm_build_qwen3next::build_delta_net_recurrent(
+ggml_tensor * llm_build_qwen3next_ops::build_delta_net_recurrent(
         ggml_tensor * q,
         ggml_tensor * k,
         ggml_tensor * v,
@@ -610,7 +614,7 @@ ggml_tensor * llm_build_qwen3next::build_delta_net_recurrent(
     return ggml_concat(ctx0, flat_output, flat_state, 0);
 }
 
-ggml_tensor * llm_build_qwen3next::build_norm_gated(
+ggml_tensor * llm_build_qwen3next_ops::build_norm_gated(
         ggml_tensor * input,
         ggml_tensor * weights,
         ggml_tensor * gate,
@@ -707,7 +711,7 @@ ggml_tensor * llm_build_qwen3next::build_layer_attn(
     return cur;
 }
 
-ggml_tensor * llm_build_qwen3next::build_layer_attn_linear(
+ggml_tensor * llm_build_qwen3next_ops::build_layer_attn_linear(
         llm_graph_input_rs * inp,
         ggml_tensor *        cur,
         ggml_tensor *        causal_mask,
@@ -979,7 +983,7 @@ ggml_tensor * llm_build_qwen3next::build_layer_attn_linear(
     return cur;
 }
 
-ggml_tensor * llm_build_qwen3next::build_layer_ffn(ggml_tensor * cur, const int il) {
+ggml_tensor * llm_build_qwen3next_ops::build_layer_ffn(ggml_tensor * cur, const int il) {
     // Check if this is an MoE layer
     if (model.layers[il].ffn_gate_inp != nullptr) {
         // MoE branch
